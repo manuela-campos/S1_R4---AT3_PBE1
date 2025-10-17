@@ -10,35 +10,34 @@ async function validaNumeros(array) {
     if (!Array.isArray(array)) {
       throw new Error("Verifique se o array é válido, tente novamente!");
     }
-    const valoresTodos = array.every(num => typeof num === "number");
-    if (!valoresTodos){
-      throw new Error("Todos os caracteres digitados devem ser números");
-    }
+    // Verifica se os caracteres digitados são números
+    // const validosNum = array.filter(num => typeof num === "number");
+    return array.filter((num) => typeof num === "number");
   } catch (error) {
     throw new Error(error);
   }
 }
 
-app.post("/soma", async (req, res) => {
-   try {
-    const {valores} = req.body;
-    await validaNumeros(valores);
-    let soma = valores.reduce((acumulador, valores) => acumulador += valores
-    , 0)
-    res
-      .status(201)
-      .json({ message: `Dados recebidos com sucesso no servidor.`, resultado: soma }); // retornar mensagem no post
+app.post("/soma/ignorar", async (req, res) => {
+  try {
+    const { valores } = req.body;
+    const numeros = await validaNumeros(valores);
+    let soma = numeros.reduce(
+      (acumulador, valores) => (acumulador += valores),
+      0
+    );
+    res.status(201).json({
+      message: `Dados recebidos com sucesso no servidor.`,
+      resultado: soma,
+    }); // retornar mensagem no post
   } catch (error) {
     console.error(error);
-    res
-      .status(500)
-      .json({
-        message: `Ocorreu um erro ao processar a solicitação!.`,
-        errorMessage: error.message,
-      });
+    res.status(500).json({
+      message: `Ocorreu um erro ao processar a solicitação!.`,
+      errorMessage: error.message,
+    });
   }
 });
-
 
 app.listen(PORT, () => {
   console.log(`Servidor respondendo em: https://localhost:${PORT}`);
